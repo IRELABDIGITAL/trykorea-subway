@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seoul Subway Real-View Kiosk Simulator — Walk In &amp; Practice</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="cinema-root">
+    <!-- Top Floating HUD -->
+    <header class="hud-top">
+      <div class="hud-brand">
+        <span class="hud-pill">REAL-VIEW SEOUL METRO · 2026 NEW KIOSK</span>
+        <h1>Seoul Subway Ticket &amp; T-money Simulator</h1>
+      </div>
+      <div class="hud-controls">
+        <div class="mission-switch">
+          <button class="m-btn active" data-mission="single" type="button">🎫 Single Ticket (1회권)</button>
+          <button class="m-btn" data-mission="reload" type="button">💳 T-money Reload (충전)</button>
+          <button class="m-btn" data-mission="adjust" type="button">⚖️ Fare Adjust (정산기)</button>
+          <button class="m-btn flow-btn" id="btnOpenFlow" type="button">🗺️ Subway Flow Guide</button>
+        </div>
+        <div class="voice-controls">
+          <button class="v-btn active" data-coach="en" type="button">EN</button>
+          <button class="v-btn" data-coach="ja" type="button">日本語</button>
+          <button class="v-btn" data-coach="zh" type="button">中文</button>
+          <button class="v-btn" id="btnAudioToggle" type="button">🔊 Dual Voice ON</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SCENE 1: REALISTIC STATION HALL (1st-Person Walk-In) -->
+    <section class="scene-hall" id="sceneHall">
+      <img class="hall-img" id="hallImg" src="assets/station_hall.jpg" alt="Seoul Metro Station Concourse" />
+      <div class="hall-vignette"></div>
+      <div class="hall-prompt" id="hallPrompt">
+        <div class="ent-tag">SEOUL METRO LINE 2 · CONCOURSE</div>
+        <h2>Walk up to the ticket machine just like in real life.</h2>
+        <p>Follow the yellow tactile strip to the brushed-metal Ticket Kiosk ahead. Hear real station footsteps, Korean machine audio, and English coaching.</p>
+        <div class="ent-actions-row">
+          <button class="flow-ent-btn" id="btnOpenFlowHall" type="button">🗺️ How Seoul Subway Works (Enter → Exit)</button>
+          <button class="walk-btn" id="btnWalkIn" type="button">🚶 Walk Up to the Kiosk →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 2: PHOTOREALISTIC KIOSK FRONT + EMBEDDED LCD -->
+    <section class="scene-kiosk" id="sceneKiosk" hidden>
+      <div class="kiosk-stage-wrap">
+        <div class="kiosk-photo-box" id="kioskPhotoBox">
+          <img class="kiosk-photo" src="assets/kiosk_front.jpg" alt="Seoul Metro Brushed Metal Ticket Kiosk" />
+
+          <!-- Embedded Interactive LCD Screen Inside Real Metal Bezel -->
+          <div class="embedded-lcd" id="embeddedLcd">
+            <div class="lcd-header">
+              <div class="lcd-logo"><span class="s-dot">S</span><span>서울교통공사</span></div>
+              <div class="lcd-title" id="lcdTitle">원하시는 서비스를 선택해 주세요</div>
+              <div class="lcd-clock" id="lcdClock">14:15:19</div>
+            </div>
+            <div class="lcd-body" id="lcdBody"></div>
+            <div class="lcd-footer">
+              <div class="lcd-acc">
+                <button class="acc-b" id="btnPrev" type="button">← 이전</button>
+                <button class="acc-b" id="btnHome" type="button">🏠 처음으로</button>
+                <button class="acc-b" id="btnZoom" type="button">🔍 확대</button>
+                <button class="acc-b" id="btnContrast" type="button">◐ 고대비</button>
+              </div>
+              <div id="lcdAction"></div>
+            </div>
+          </div>
+
+          <!-- Real Hardware Hotspots Mapped Onto Photo Slots -->
+          <button class="hw-spot spot-card" id="spotCard" type="button" title="Credit Card Reader" disabled>
+            <span class="spot-ring"></span>
+            <span class="spot-tip">Tap Card</span>
+          </button>
+
+          <button class="hw-spot spot-pad" id="spotPad" type="button" title="Blue T-money Pad">
+            <span class="spot-ring"></span>
+            <div class="tmoney-on-pad" id="tmoneyOnPad" hidden>
+              <span class="tc-chip"></span>
+              <span class="tc-lbl">T-money</span>
+              <span class="tc-bal" id="tcBal">1,200원</span>
+            </div>
+          </button>
+
+          <button class="hw-spot spot-bills" id="spotBills" type="button" title="Bills Slot" disabled>
+            <span class="spot-ring"></span>
+            <div class="bill-anim" id="billAnim" hidden>💵</div>
+          </button>
+
+          <button class="hw-spot spot-tray" id="spotTray" type="button" title="Dispenser Tray" hidden>
+            <span class="tray-ticket">🎫 1회용 카드 수령</span>
+          </button>
+
+          <button class="hw-spot spot-call" id="spotCall" type="button" title="Call Station Staff (역 직원 통화)">
+            <span class="spot-tip">📞 Call Staff</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Tourist Wallet Bar (Bottom-Left) -->
+      <div class="wallet-dock" id="walletDock">
+        <span class="wd-lbl">🎒 Tourist Wallet:</span>
+        <button class="wd-btn" id="wCard" type="button" disabled>💳 Foreign Visa/MC</button>
+        <button class="wd-btn" id="wTmoney" type="button">🟦 Place T-money (<span id="wBal">1,200원</span>)</button>
+        <button class="wd-btn cash" data-bill="1000" type="button" disabled>💵 1,000원</button>
+        <button class="wd-btn cash" data-bill="5000" type="button" disabled>💵 5,000원</button>
+        <button class="wd-btn cash" data-bill="10000" type="button" disabled>💵 10,000원</button>
+        <button class="wd-btn call" id="wCall" type="button">📞 Call Staff (직원 호출)</button>
+        <button class="wd-btn gate" id="wGate" type="button" hidden>🚇 Tap at Ticket Gate →</button>
+        <button class="wd-btn refund" id="wRefund" type="button" hidden>🪙 Walk to 500원 Refund Machine →</button>
+      </div>
+    </section>
+
+    <!-- SCENE 2.5: SUBWAY TICKET GATE (TAP PLASTIC CARD TO ENTER) -->
+    <section class="scene-gate" id="sceneGate" hidden>
+      <div class="gate-photo-box">
+        <img class="gate-photo" src="assets/station_hall.jpg" alt="Seoul Subway Ticket Gate" />
+        <button class="hw-spot spot-gate-pad pulse-target" id="spotGatePad" type="button">
+          <span class="spot-tip">Tap Plastic Card Here!</span>
+        </button>
+        <div class="gate-pass-banner" id="gatePassBanner" hidden>
+          <div>✅ <strong>삑! (Beep!) Gate Opened — Ride Complete!</strong></div>
+          <p>You rode the train and exited at your destination! <strong>NOW</strong> return your used plastic card to the green machine to get your <strong>500원 deposit</strong> back.</p>
+          <button class="walk-btn" id="btnGoRefundFromGate" type="button">🪙 Arrived! Return Card &amp; Get 500원 Back →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: 500 KRW DEPOSIT REFUND MACHINE -->
+    <section class="scene-refund" id="sceneRefund" hidden>
+      <div class="refund-photo-box">
+        <img class="refund-photo" src="assets/refund_machine.jpg" alt="500 KRW Deposit Refund Machine" />
+        <button class="hw-spot spot-ref-in" id="spotRefIn" type="button">
+          <span class="spot-ring"></span>
+          <span class="spot-tip">Insert Card</span>
+        </button>
+        <button class="hw-spot spot-ref-coin" id="spotRefCoin" type="button" hidden>
+          <span class="coin-drop">🪙 500원!</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCENE 4: REAL PHOTO FARE ADJUSTMENT MACHINE -->
+    <section class="scene-adjust" id="sceneAdjust" hidden>
+      <div class="adjust-photo-box">
+        <img class="adjust-photo" src="assets/fare_adjust.jpg" alt="Seoul Subway Fare Adjustment and Card Reload Device" />
+        <div class="adjust-lcd" id="adjustLcd"></div>
+        <button class="hw-spot spot-adj-pad pulse-target" id="spotAdjPad" type="button" title="Place T-money / Single Card here">
+          <span class="spot-tip">Place Card</span>
+        </button>
+        <button class="hw-spot spot-adj-coin" id="spotAdjCoin" type="button" title="Insert 500원 Coin" disabled>
+          <span class="spot-tip">500원</span>
+        </button>
+        <button class="hw-spot spot-adj-bill" id="spotAdjBill" type="button" title="Insert 1,000원 Bill" disabled>
+          <span class="spot-tip">1,000원</span>
+        </button>
+        <button class="hw-spot spot-adj-call" id="spotAdjCall" type="button" title="Call Station Staff (역 직원 통화)">
+          <span class="spot-tip">📞 Call Staff</span>
+        </button>
+        <div class="hw-spot spot-adj-ret" id="spotAdjRet" hidden>
+          <span class="coin-drop">🪙 거스름돈!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLOW GUIDE MODAL (ENTER -> RIDE -> EXIT -> REFUND OVERVIEW) -->
+    <div class="flow-modal-backdrop" id="flowModal" hidden>
+      <div class="flow-modal">
+        <div class="fm-head">
+          <h2 id="fmTitle">Seoul Subway: Full Journey (Enter → Exit)</h2>
+          <button class="fm-close" id="btnCloseFlow" type="button">✕</button>
+        </div>
+        <p class="fm-sub" id="fmSub"></p>
+        <div class="fm-steps" id="fmSteps"></div>
+        <div class="fm-foot">
+          <button class="walk-btn" id="btnStartFromFlow" type="button">🚶 Got It! Practice on the Machine →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOATING COACH PANEL (Top-Right) -->
+    <aside class="coach-float" id="coachFloat" hidden>
+      <div class="cf-head">
+        <span class="cf-badge" id="cfBadge">STEP 1</span>
+        <button class="cf-back" id="btnBackHall" type="button">↩ Back to Hall</button>
+      </div>
+      <h3 id="cfTitle"></h3>
+      <p id="cfDesc"></p>
+      <div class="cf-tip" id="cfTip"></div>
+      <div class="cf-voices">
+        <div class="cf-v-header">
+          <button class="v-play-btn en" id="btnPlayEn" type="button">🎧 Hear English Coach</button>
+          <button class="v-play-btn kr" id="btnPlayKr" type="button">🔊 Hear Korean Machine</button>
+        </div>
+        <div><span class="vt kr">🔊 Machine (KR):</span> <span id="cfKr"></span></div>
+        <div><span class="vt en">🎧 Coach:</span> <span id="cfEn"></span></div>
+      </div>
+      <ul class="cf-steps" id="cfSteps"></ul>
+
+      <!-- Interactive Q&A Assistant when Stuck -->
+      <div class="qa-box" id="qaBox">
+        <div class="qa-title">❓ Stuck? Ask Coach (Text + English Voice)</div>
+        <div class="qa-pills" id="qaPills"></div>
+        <form class="qa-form" id="qaForm">
+          <input class="qa-input" id="qaInput" type="text" placeholder="Ask e.g. 'card declined', '500 won', 'cash'..." />
+          <button class="qa-send" type="submit">Ask</button>
+        </form>
+        <div class="qa-answer" id="qaAnswer" hidden></div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
